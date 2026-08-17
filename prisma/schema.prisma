@@ -1,0 +1,58 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id         Int          @id @default(autoincrement())
+  email      String       @unique
+  password   String
+  role       String       @default("anggota")
+  dibuatPada DateTime     @default(now())
+
+  peminjaman Peminjaman[]
+}
+
+model Kategori {
+  id   Int    @id @default(autoincrement())
+  nama String
+
+  buku Buku[]
+}
+
+model Buku {
+  id         Int      @id @default(autoincrement())
+  judul      String
+  penulis    String
+  stok       Int
+
+  kategoriId Int
+  kategori   Kategori @relation(fields: [kategoriId], references: [id])
+
+  peminjaman Peminjaman[]
+}
+
+enum StatusPeminjaman {
+  DIPINJAM
+  DIKEMBALIKAN
+}
+
+// Tabel penghubung many-to-many antara User dan Buku
+model Peminjaman {
+  id             Int              @id @default(autoincrement())
+  tanggalPinjam  DateTime         @default(now())
+  tanggalKembali DateTime?
+  status         StatusPeminjaman @default(DIPINJAM)
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  bukuId Int
+  buku   Buku @relation(fields: [bukuId], references: [id])
+}
